@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Servicios Cercanos</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f0f0f0;
+            padding: 20px;
+        }
+        h2 {
+            color: #333;
+        }
+        input, select, button {
+            width: 100%;
+            padding: 8px;
+            margin: 4px 0;
+            box-sizing: border-box;
+        }
+        button {
+            background-color: #007bff;
+            border: none;
+            color: white;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        .container {
+            background: white;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 5px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body>
+
+    <h2>Iniciar Sesión / Registrar</h2>
+    <div class="container">
+        <input type="text" id="username" placeholder="Usuario">
+        <input type="password" id="password" placeholder="Contraseña">
+        <select id="role">
+            <option value="cliente">Cliente</option>
+            <option value="profesional">Profesional</option>
+        </select>
+        <button onclick="register()">Registrar</button>
+        <button onclick="login()">Iniciar Sesión</button>
+    </div>
+
+    <h2>Agregar Servicio</h2>
+    <div class="container">
+        <input type="text" id="service_name" placeholder="Nombre del servicio">
+        <input type="text" id="category" placeholder="Categoría (pizzería, barbería, etc)">
+        <input type="number" id="lat" placeholder="Latitud">
+        <input type="number" id="lon" placeholder="Longitud">
+        <input type="text" id="owner" placeholder="Tu usuario">
+        <button onclick="addService()">Agregar</button>
+    </div>
+
+    <h2>Buscar Servicios Cercanos</h2>
+    <div class="container">
+        <input type="number" id="user_lat" placeholder="Tu latitud">
+        <input type="number" id="user_lon" placeholder="Tu longitud">
+        <button onclick="getNearby()">Buscar</button>
+        <ul id="resultados"></ul>
+    </div>
+
+    <script>
+        const API_URL = "http://127.0.0.1:8000";
+
+        async function register() {
+            const username = document.getElementById("username").value;
+            const password = document.getElementById("password").value;
+            const role = document.getElementById("role").value;
+
+            const res = await fetch(`${API_URL}/register`, {
+                method: "POST",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify({username, password, role})
+            });
+
+            const data = await res.json();
+            alert(data.message || data.detail);
+        }
+
+        async function login() {
+            const username = document.getElementById("username").value;
+            const password = document.getElementById("password").value;
+
+            const res = await fetch(`${API_URL}/login`, {
+                method: "POST",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify({username, password})
+            });
+
+            const data = await res.json();
+            alert(data.message || data.detail);
+        }
+
+        async function addService() {
+            const name = document.getElementById("service_name").value;
+            const category = document.getElementById("category").value;
+            const lat = parseFloat(document.getElementById("lat").value);
+            const lon = parseFloat(document.getElementById("lon").value);
+            const owner = document.getElementById("owner").value;
+
+            const res = await fetch(`${API_URL}/add_service`, {
+                method: "POST",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify({name, category, lat, lon, owner})
+            });
+
+            const data = await res.json();
+            alert(data.message || data.detail);
+        }
+
+        async function getNearby() {
+            const lat = parseFloat(document.getElementById("user_lat").value);
+            const lon = parseFloat(document.getElementById("user_lon").value);
+
+            const res = await fetch(`${API_URL}/services_nearby?lat=${lat}&lon=${lon}`);
+            const data = await res.json();
+
+            const lista = document.getElementById("resultados");
+            lista.innerHTML = "";
+            data.forEach(s => {
+                const li = document.createElement("li");
+                li.textContent = `${s.name} - ${s.category} (${s.distancia} km)`;
+                lista.appendChild(li);
+            });
+        }
+    </script>
+
+</body>
+</html>

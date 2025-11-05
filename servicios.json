@@ -1,0 +1,17 @@
+[
+    {
+        "name": "barberia luna",
+        "category": "barberia",
+        "lat": -34.6,
+        "lon": -58.38,
+        "owner": "leandro",
+        "distancia": 1.44
+    },
+    {
+        "name": "barberia luna",
+        "category": "barberia",
+        "lat": -34.6,
+        "lon": -58.38,
+        "owner": "leandro"
+    }
+]
